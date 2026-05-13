@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — PyAcademy</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-logo .brand {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+    }
+    .auth-logo .brand span { color: var(--accent-cyan); }
+    .auth-logo .sub {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      margin-top: 0.3rem;
+    }
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .divider-text {
+      text-align: center;
+      position: relative;
+      margin: 1.5rem 0;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    .divider-text::before, .divider-text::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border-dim);
+    }
+    .divider-text::before { left: 0; }
+    .divider-text::after { right: 0; }
+    .auth-switch {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+    }
+    .auth-switch a {
+      color: var(--accent-green);
+      text-decoration: none;
+    }
+    .auth-switch a:hover { text-shadow: var(--glow-green); }
+    #loginBtn { width: 100%; justify-content: center; }
+    .show-pass {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .form-input { padding-right: 40px; }
+  </style>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card fade-in">
+    <div class="auth-logo">
+      <div class="brand">Py<span>Academy</span></div>
+      <div class="sub">PYTHON LEARNING PLATFORM</div>
+    </div>
+    <div class="auth-title">// Welcome Back</div>
+
+    <div id="alertBox"></div>
+
+    <div class="form-group">
+      <label class="form-label">USERNAME</label>
+      <input type="text" id="username" class="form-input" placeholder="your_username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">PASSWORD</label>
+      <div class="input-wrap">
+        <input type="password" id="password" class="form-input" placeholder="••••••••" autocomplete="current-password" />
+        <button class="show-pass" id="togglePass" type="button">👁</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="loginBtn">
+      <span id="loginText">⚡ Login</span>
+    </button>
+
+    <div class="divider-text">or</div>
+
+    <div class="auth-switch">
+      Don't have an account? <a href="register.html">Register here</a>
+    </div>
+    <div class="auth-switch" style="margin-top:0.5rem;">
+      <a href="index.html">← Back to home</a>
+    </div>
+  </div>
+</div>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import { loginUser, requireAuth } from './js/app.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { auth, db, ref, get } from './js/firebase.js';
+
+  // If already logged in, redirect
+  onAuthStateChanged(auth, async user => {
+    if (user) {
+      const snap = await get(ref(db, `users/${user.uid}`));
+      const data = snap.val();
+      window.location.href = data?.role === 'admin' ? 'admin.html' : 'dashboard.html';
+    }
+  });
+
+  const alertBox = document.getElementById('alertBox');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginText = document.getElementById('loginText');
+
+  function showAlert(msg, type = 'error') {
+    alertBox.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  }
+
+  document.getElementById('togglePass').addEventListener('click', () => {
+    const pw = document.getElementById('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  loginBtn.addEventListener('click', async () => {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    alertBox.innerHTML = '';
+
+    if (!username || !password) {
+      showAlert('⚠️ Please fill in all fields'); return;
+    }
+
+    loginBtn.disabled = true;
+    loginText.textContent = '⟳ Logging in...';
+
+    try {
+      await loginUser(username, password);
+      showAlert('✅ Login successful! Redirecting...', 'success');
+    } catch (err) {
+      loginBtn.disabled = false;
+      loginText.textContent = '⚡ Login';
+      const msg = err.code === 'auth/invalid-credential'
+        ? '❌ Invalid username or password'
+        : err.message || '❌ Login failed';
+      showAlert(msg);
+    }
+  });
+
+  // Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') loginBtn.click();
+  });
+</script>
+</body>
+</html>

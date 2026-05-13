@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — PyAcademy</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .auth-logo .brand {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+    }
+    .auth-logo .brand span { color: var(--accent-cyan); }
+    .auth-logo .sub {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+    }
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    #registerBtn { width: 100%; justify-content: center; }
+    .req-list {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+    }
+    .req-item {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 4px;
+      transition: var(--transition);
+    }
+    .req-item.met { color: var(--accent-green); }
+    .req-item .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .auth-switch {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+    }
+    .auth-switch a { color: var(--accent-green); text-decoration: none; }
+    .show-pass {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .form-input { padding-right: 40px; }
+  </style>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card fade-in">
+    <div class="auth-logo">
+      <div class="brand">Py<span>Academy</span></div>
+      <div class="sub">CREATE YOUR ACCOUNT</div>
+    </div>
+    <div class="auth-title">// Start Your Journey</div>
+
+    <div id="alertBox"></div>
+
+    <div class="form-group">
+      <label class="form-label">USERNAME</label>
+      <input type="text" id="username" class="form-input" placeholder="choose_a_username" autocomplete="username" />
+      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
+        Letters, numbers, and underscores only
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">PASSWORD</label>
+      <div class="input-wrap">
+        <input type="password" id="password" class="form-input" placeholder="Create a strong password" autocomplete="new-password" />
+        <button class="show-pass" id="togglePass" type="button">👁</button>
+      </div>
+      <div class="req-list" id="reqList">
+        <div class="req-item" id="req-len"><span class="dot"></span>At least 8 characters</div>
+        <div class="req-item" id="req-upper"><span class="dot"></span>One uppercase letter</div>
+        <div class="req-item" id="req-num"><span class="dot"></span>One number</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">CONFIRM PASSWORD</label>
+      <div class="input-wrap">
+        <input type="password" id="confirm" class="form-input" placeholder="Repeat your password" autocomplete="new-password" />
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="registerBtn">
+      <span id="regText">🚀 Create Account</span>
+    </button>
+
+    <div class="auth-switch">
+      Already have an account? <a href="login.html">Login here</a>
+    </div>
+    <div class="auth-switch" style="margin-top:0.5rem;">
+      <a href="index.html">← Back to home</a>
+    </div>
+  </div>
+</div>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import { registerUser } from './js/app.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { auth } from './js/firebase.js';
+
+  onAuthStateChanged(auth, user => {
+    if (user) window.location.href = 'dashboard.html';
+  });
+
+  const alertBox   = document.getElementById('alertBox');
+  const registerBtn = document.getElementById('registerBtn');
+  const regText    = document.getElementById('regText');
+  const pwInput    = document.getElementById('password');
+
+  function showAlert(msg, type = 'error') {
+    alertBox.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  }
+
+  // Password strength checker
+  pwInput.addEventListener('input', () => {
+    const v = pwInput.value;
+    document.getElementById('req-len').classList.toggle('met', v.length >= 8);
+    document.getElementById('req-upper').classList.toggle('met', /[A-Z]/.test(v));
+    document.getElementById('req-num').classList.toggle('met', /[0-9]/.test(v));
+  });
+
+  document.getElementById('togglePass').addEventListener('click', () => {
+    pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
+  });
+
+  registerBtn.addEventListener('click', async () => {
+    const username = document.getElementById('username').value.trim();
+    const password = pwInput.value;
+    const confirm  = document.getElementById('confirm').value;
+    alertBox.innerHTML = '';
+
+    if (!username || !password || !confirm) {
+      showAlert('⚠️ Please fill in all fields'); return;
+    }
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      showAlert('⚠️ Username can only contain letters, numbers, underscores'); return;
+    }
+    if (username.length < 3) {
+      showAlert('⚠️ Username must be at least 3 characters'); return;
+    }
+    if (password.length < 8) {
+      showAlert('⚠️ Password must be at least 8 characters'); return;
+    }
+    if (password !== confirm) {
+      showAlert('⚠️ Passwords do not match'); return;
+    }
+
+    registerBtn.disabled = true;
+    regText.textContent = '⟳ Creating account...';
+
+    try {
+      await registerUser(username, password);
+      showAlert('✅ Account created! Redirecting...', 'success');
+    } catch (err) {
+      registerBtn.disabled = false;
+      regText.textContent = '🚀 Create Account';
+      const msg = err.message.includes('email-already-in-use') || err.message.includes('Username already taken')
+        ? '❌ Username already taken. Choose another.'
+        : err.message || '❌ Registration failed';
+      showAlert(msg);
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') registerBtn.click();
+  });
+</script>
+</body>
+</html>

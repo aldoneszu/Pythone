@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — PyAcademy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .dash-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .welcome-text .greeting {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+    .welcome-text .username {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+    }
+    .dash-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .progress-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .progress-header h3 {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .progress-pct {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+    }
+    .lesson-sidebar-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      padding: 0 4px;
+    }
+    .track-group { margin-bottom: 1rem; }
+    .track-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .main-content-area {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 1.5rem;
+      min-height: 300px;
+    }
+    .current-lesson-card {
+      background: linear-gradient(135deg, rgba(0,255,136,0.05), rgba(0,212,255,0.05));
+      border: 1px solid var(--accent-green);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--glow-green);
+    }
+    .clc-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-green);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .clc-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .clc-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .device-banner {
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .device-info {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+    }
+    .xp-badge {
+      background: rgba(255,215,0,0.1);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">Py<span>Academy</span></a>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-user">
+    <span class="user-badge" id="navUsername">Loading...</span>
+    <button class="btn btn-danger btn-sm" id="logoutBtn">Logout</button>
+  </div>
+</nav>
+
+<!-- DEVICE MODAL -->
+<div class="modal-overlay" id="deviceModal">
+  <div class="modal">
+    <div class="modal-title">🖥️ Setup Your Environment</div>
+    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1rem;">
+      To run Python code, tell us your device type and we'll guide you through setup.
+    </p>
+    <div class="device-choice">
+      <div class="device-btn" id="mobileBtn">
+        <div class="icon">📱</div>
+        <div class="name">Mobile</div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Pydroid 3 (Android)</div>
+      </div>
+      <div class="device-btn" id="desktopBtn">
+        <div class="icon">💻</div>
+        <div class="name">Desktop</div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-top:4px;">VS Code + Python</div>
+      </div>
+    </div>
+    <div id="setupInstructions" class="hidden" style="margin-top:1.5rem;">
+      <div id="setupContent"></div>
+    </div>
+    <button class="btn btn-primary" id="saveDeviceBtn" style="width:100%;justify-content:center;margin-top:1.5rem;" disabled>
+      ✓ Continue to Dashboard
+    </button>
+  </div>
+</div>
+
+<!-- LOADER -->
+<div id="pageLoader" class="loader" style="min-height:calc(100vh - 64px);">
+  <div class="loader-ring"></div>
+  <div class="loader-text">LOADING YOUR PROFILE...</div>
+</div>
+
+<!-- MAIN -->
+<div id="mainContent" class="hidden">
+  <!-- DASH HEADER -->
+  <div class="dash-header">
+    <div class="welcome-text">
+      <div class="greeting">// WELCOME BACK</div>
+      <div class="username" id="displayUsername">—</div>
+    </div>
+    <div class="dash-actions">
+      <span class="xp-badge" id="xpBadge">⚡ 0 XP</span>
+      <span class="badge badge-user" id="deviceBadge">—</span>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- STATS -->
+    <div class="stat-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-box green">
+        <div class="stat-value" id="completedCount">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-box cyan">
+        <div class="stat-value" id="remainingCount">0</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+      <div class="stat-box blue">
+        <div class="stat-value" id="progressPct">0%</div>
+        <div class="stat-label">Progress</div>
+      </div>
+      <div class="stat-box orange">
+        <div class="stat-value" id="lastActivity">—</div>
+        <div class="stat-label">Last Active</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <h3>OVERALL PROGRESS</h3>
+        <span class="progress-pct" id="progressPctLarge">0%</span>
+      </div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem;">
+        <span id="progressLabel">0 of 18 lessons completed</span>
+      </div>
+    </div>
+
+    <!-- TWO COLUMN LAYOUT -->
+    <div class="two-col">
+      <!-- SIDEBAR: LESSON LIST -->
+      <div class="sidebar">
+        <div class="lesson-sidebar-title">📚 All Lessons</div>
+        <div class="lessons-list" id="lessonsList"></div>
+      </div>
+
+      <!-- MAIN AREA -->
+      <div class="main-content-area">
+        <!-- Current Lesson Card -->
+        <div class="current-lesson-card" id="currentLessonCard">
+          <div class="clc-label">▶ CONTINUE LEARNING</div>
+          <div class="clc-title" id="currentLessonTitle">Loading...</div>
+          <div class="clc-meta" id="currentLessonMeta">Track — Difficulty</div>
+          <a href="#" class="btn btn-primary" id="continueBtn">Start Lesson →</a>
+        </div>
+
+        <!-- Device Banner -->
+        <div class="device-banner" id="deviceBanner">
+          <div class="device-info" id="deviceBannerText">📱 Using mobile setup</div>
+          <button class="btn btn-secondary btn-sm" id="changeDeviceBtn">Change Device</button>
+        </div>
+
+        <!-- Recent Activity -->
+        <div>
+          <div class="section-header">
+            <span class="section-dot"></span>
+            <h2>Recent Achievements</h2>
+          </div>
+          <div id="achievementsList" style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.85rem;">
+            No achievements yet. Start learning!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import {
+    requireAuth, logoutUser, saveDevice, getUserData,
+    calcProgress, formatDate, showToast,
+    LESSONS, TRACKS, TOTAL_LESSONS
+  } from './js/app.js';
+  import { db, ref, get } from './js/firebase.js';
+
+  let uid, userData;
+
+  requireAuth(async (user, data) => {
+    uid = user.uid;
+    userData = data;
+    document.getElementById('pageLoader').classList.add('hidden');
+    document.getElementById('mainContent').classList.remove('hidden');
+    await renderDashboard();
+
+    // Check if device not set
+    if (!data.device) {
+      document.getElementById('deviceModal').classList.add('active');
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+  async function renderDashboard() {
+    const data = await getUserData(uid);
+    userData = data;
+    const completed = data?.progress?.completed || [];
+    const currentLesson = data?.progress?.current_lesson || 1;
+    const pct = calcProgress(completed);
+
+    // XP
+    let totalXP = 0;
+    for (const lid of completed) {
+      const lesson = LESSONS.find(l => l.id === lid);
+      if (lesson) totalXP += lesson.xp;
+    }
+
+    document.getElementById('navUsername').textContent = data.username;
+    document.getElementById('displayUsername').textContent = data.username;
+    document.getElementById('xpBadge').textContent = `⚡ ${totalXP} XP`;
+    document.getElementById('deviceBadge').textContent = data.device === 'mobile' ? '📱 Mobile' : data.device === 'desktop' ? '💻 Desktop' : '❓ No device';
+    document.getElementById('completedCount').textContent = completed.length;
+    document.getElementById('remainingCount').textContent = TOTAL_LESSONS - completed.length;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressPctLarge').textContent = pct + '%';
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `${completed.length} of ${TOTAL_LESSONS} lessons completed`;
+    document.getElementById('lastActivity').textContent = data.last_activity ? new Date(data.last_activity).toLocaleDateString('en-GB') : '—';
+
+    // Current lesson
+    const lesson = LESSONS.find(l => l.id === currentLesson) || LESSONS[LESSONS.length - 1];
+    if (lesson) {
+      document.getElementById('currentLessonTitle').textContent = lesson.title;
+      document.getElementById('currentLessonMeta').textContent = `${TRACKS[lesson.track]?.name} • ${lesson.difficulty} • ⚡${lesson.xp} XP`;
+      document.getElementById('continueBtn').href = `lesson.html?id=${lesson.id}`;
+      if (completed.length >= TOTAL_LESSONS) {
+        document.getElementById('currentLessonCard').innerHTML = `
+          <div class="clc-label">🏆 COURSE COMPLETE!</div>
+          <div class="clc-title">Congratulations! You've finished all lessons!</div>
+          <div class="clc-meta">You are now a Python developer 🐍</div>`;
+      }
+    }
+
+    // Device banner
+    const bannerText = data.device === 'mobile'
+      ? '📱 Mobile setup: Using Pydroid 3 on Android'
+      : data.device === 'desktop'
+      ? '💻 Desktop setup: Using VS Code + Python'
+      : '❓ No device configured';
+    document.getElementById('deviceBannerText').textContent = bannerText;
+
+    // Render lessons list
+    renderLessonsList(completed, currentLesson);
+
+    // Achievements
+    renderAchievements(completed, data);
+  }
+
+  function renderLessonsList(completed, currentLesson) {
+    const container = document.getElementById('lessonsList');
+    let html = '';
+    const tracks = [...new Set(LESSONS.map(l => l.track))];
+
+    for (const track of tracks) {
+      const tData = TRACKS[track];
+      const tLessons = LESSONS.filter(l => l.track === track);
+      html += `<div class="track-group">
+        <div class="track-label">${tData.icon} ${tData.name}</div>`;
+
+      for (const lesson of tLessons) {
+        const isDone = completed.includes(lesson.id);
+        const isCurrent = lesson.id === currentLesson;
+        const isLocked = lesson.id > 1 && !completed.includes(lesson.id - 1) && !isDone;
+        const cls = isDone ? 'completed' : isCurrent ? 'active' : isLocked ? 'locked' : '';
+        const icon = isDone ? '✅' : isCurrent ? '▶' : isLocked ? '🔒' : '○';
+        const href = isLocked ? '#' : `lesson.html?id=${lesson.id}`;
+        const onclick = isLocked ? 'onclick="return false"' : '';
+        html += `<a href="${href}" class="lesson-card ${cls}" ${onclick}>
+          <span class="lesson-num">#${lesson.id}</span>
+          <div class="lesson-info">
+            <div class="lesson-title-sm">${lesson.title}</div>
+            <div class="lesson-meta">⚡${lesson.xp} XP</div>
+          </div>
+          <span class="lesson-status">${icon}</span>
+        </a>`;
+      }
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderAchievements(completed, data) {
+    if (!completed.length) return;
+    const list = document.getElementById('achievementsList');
+    const recent = completed.slice(-5).reverse();
+    let html = '<div style="display:flex;flex-direction:column;gap:0.5rem;">';
+    for (const id of recent) {
+      const lesson = LESSONS.find(l => l.id === id);
+      if (lesson) {
+        html += `<div style="display:flex;align-items:center;gap:0.75rem;padding:8px 12px;background:var(--bg-secondary);border-radius:6px;border-left:3px solid var(--accent-green);">
+          <span>✅</span>
+          <div>
+            <div style="font-family:var(--font-display);font-size:0.82rem;color:var(--text-primary);">${lesson.title}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">+${lesson.xp} XP</div>
+          </div>
+        </div>`;
+      }
+    }
+    html += '</div>';
+    list.innerHTML = html;
+  }
+
+  // Device selection
+  let selectedDevice = null;
+  const setupContent = {
+    mobile: `
+      <div class="setup-steps">
+        <div class="setup-step"><span class="step-num">1</span><div class="step-text">Open the <strong>Google Play Store</strong> on your Android device</div></div>
+        <div class="setup-step"><span class="step-num">2</span><div class="step-text">Search for <strong>"Pydroid 3"</strong> and install it (free version works great)</div></div>
+        <div class="setup-step"><span class="step-num">3</span><div class="step-text">Open Pydroid 3 — tap the <strong>yellow play button</strong> to run code</div></div>
+        <div class="setup-step"><span class="step-num">4</span><div class="step-text">Copy lesson code from this platform → paste into Pydroid → tap Run ▶</div></div>
+      </div>`,
+    desktop: `
+      <div class="setup-steps">
+        <div class="setup-step"><span class="step-num">1</span><div class="step-text">Download <strong>Python</strong> from <strong>python.org</strong> — install with "Add to PATH" checked</div></div>
+        <div class="setup-step"><span class="step-num">2</span><div class="step-text">Download <strong>VS Code</strong> from <strong>code.visualstudio.com</strong> and install it</div></div>
+        <div class="setup-step"><span class="step-num">3</span><div class="step-text">In VS Code, install the <strong>Python extension</strong> by Microsoft (Extensions tab)</div></div>
+        <div class="setup-step"><span class="step-num">4</span><div class="step-text">Create a file ending in <strong>.py</strong>, paste lesson code, press <strong>F5</strong> or the ▶ button to run</div></div>
+      </div>`
+  };
+
+  ['mobileBtn', 'desktopBtn'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById(id).classList.add('selected');
+      selectedDevice = id === 'mobileBtn' ? 'mobile' : 'desktop';
+      document.getElementById('setupInstructions').classList.remove('hidden');
+      document.getElementById('setupContent').innerHTML = setupContent[selectedDevice];
+      document.getElementById('saveDeviceBtn').disabled = false;
+    });
+  });
+
+  document.getElementById('saveDeviceBtn').addEventListener('click', async () => {
+    if (!selectedDevice) return;
+    await saveDevice(uid, selectedDevice);
+    document.getElementById('deviceModal').classList.remove('active');
+    showToast('Device saved! Happy coding!');
+    await renderDashboard();
+  });
+
+  document.getElementById('changeDeviceBtn').addEventListener('click', () => {
+    document.getElementById('deviceModal').classList.add('active');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyAcademy — Master Python from Zero to Pro</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      padding: 2rem;
+      border-top: 1px solid var(--border-dim);
+      border-bottom: 1px solid var(--border-dim);
+      margin: 0;
+      background: rgba(0,255,136,0.02);
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-item .num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+      display: block;
+    }
+    .stat-item .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+    .curriculum-section {
+      padding: 4rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .curriculum-section h2 {
+      font-size: 1.4rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .curriculum-section .sub {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 2.5rem;
+    }
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .track-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+    .track-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-3px);
+    }
+    .track-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+    .track-name {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .track-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .cta-section {
+      text-align: center;
+      padding: 5rem 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-section h2 {
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      margin-bottom: 1rem;
+    }
+    .cta-section p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .terminal-demo {
+      max-width: 600px;
+      margin: 3rem auto 0;
+      background: #010810;
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .terminal-header {
+      background: var(--bg-secondary);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .terminal-body {
+      padding: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.8;
+    }
+    .t-line { display: flex; gap: 0.5rem; }
+    .t-prompt { color: var(--accent-green); }
+    .t-code { color: #a8d8a8; }
+    .t-output { color: var(--text-secondary); padding-left: 1rem; }
+    .t-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--accent-green);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">Py<span>Academy</span></a>
+  <ul class="nav-links">
+    <li><a href="#curriculum">Curriculum</a></li>
+    <li><a href="#features">Features</a></li>
+  </ul>
+  <div class="nav-user" id="navUser">
+    <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm">Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">🐍 &nbsp; INTERACTIVE PYTHON LEARNING PLATFORM</div>
+    <h1>
+      <span class="line1">Master Python</span>
+      <span class="line2">From Zero to Pro</span>
+    </h1>
+    <p>18+ structured lessons from absolute basics to real projects. Learn with deep explanations, live code, and hands-on challenges. No videos. Pure learning.</p>
+    <div class="hero-btns">
+      <a href="register.html" class="btn btn-primary">🚀 Start Learning Free</a>
+      <a href="login.html" class="btn btn-secondary">▶ Continue Learning</a>
+    </div>
+
+    <!-- Terminal Demo -->
+    <div class="terminal-demo fade-in">
+      <div class="terminal-header">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="terminal-title">python3 — lesson_01.py</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-code">python3 hello.py</span></div>
+        <div class="t-output">Hello, World!</div>
+        <div class="t-output">I am learning Python!</div>
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-code">python3 calculator.py</span></div>
+        <div class="t-output">Enter first number: 15</div>
+        <div class="t-output">Enter second number: 4</div>
+        <div class="t-output">Result: 3.75 | Floor: 3 | Mod: 3</div>
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="num">18+</span><span class="lbl">LESSONS</span></div>
+  <div class="stat-item"><span class="num">5</span><span class="lbl">TRACKS</span></div>
+  <div class="stat-item"><span class="num">60+</span><span class="lbl">CHALLENGES</span></div>
+  <div class="stat-item"><span class="num">100%</span><span class="lbl">FREE</span></div>
+</div>
+
+<!-- FEATURES -->
+<div class="features" id="features">
+  <div class="feature-card">
+    <span class="feature-icon">📖</span>
+    <h3>Deep Explanations</h3>
+    <p>Every concept explained thoroughly with real-world analogies and detailed examples — no hand-waving.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">💻</span>
+    <h3>Live Code Blocks</h3>
+    <p>Copy-ready code examples with syntax highlighting for every lesson. Run them immediately on your device.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🎯</span>
+    <h3>Locked Progress</h3>
+    <p>Pass the quiz to unlock the next lesson. This ensures you truly understand before moving on.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">📱</span>
+    <h3>Mobile + Desktop</h3>
+    <p>Setup guides for Pydroid 3 (Android) or VS Code (Desktop). Learn on any device.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🏆</span>
+    <h3>Track Progress</h3>
+    <p>Visual progress bar, XP points, completed lessons dashboard — stay motivated every day.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🔒</span>
+    <h3>Secure Accounts</h3>
+    <p>Your progress is saved securely. Login from any browser, pick up exactly where you left off.</p>
+  </div>
+</div>
+
+<!-- CURRICULUM -->
+<section class="curriculum-section" id="curriculum">
+  <h2>📚 Full Curriculum</h2>
+  <p class="sub">From your first print() to building real applications</p>
+  <div class="tracks-grid">
+    <div class="track-card">
+      <span class="track-icon">🔵</span>
+      <div class="track-name" style="color:#00d4ff">Python Basics</div>
+      <div class="track-desc">print(), variables, data types, operators, strings, user input, type conversion</div>
+    </div>
+    <div class="track-card">
+      <span class="track-icon">🟢</span>
+      <div class="track-name" style="color:#00ff88">Logic & Control</div>
+      <div class="track-desc">if/elif/else, for & while loops, lists, dictionaries, sets, functions & recursion</div>
+    </div>
+    <div class="track-card">
+      <span class="track-icon">🟣</span>
+      <div class="track-name" style="color:#a78bfa">Object-Oriented</div>
+      <div class="track-desc">Classes, objects, inheritance, polymorphism, encapsulation, abstract classes</div>
+    </div>
+    <div class="track-card">
+      <span class="track-icon">🟠</span>
+      <div class="track-name" style="color:#ff6b35">Files, APIs & Errors</div>
+      <div class="track-desc">File I/O, JSON, exception handling, HTTP requests, working with APIs</div>
+    </div>
+    <div class="track-card">
+      <span class="track-icon">🟡</span>
+      <div class="track-name" style="color:#ffd700">Real Projects</div>
+      <div class="track-desc">To-Do App, Web Scraper, Pandas Data Analysis — production-quality code</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to <span class="glow-green">Master Python</span>?</h2>
+  <p>Join thousands of learners building real skills. Free forever. Start in seconds.</p>
+  <a href="register.html" class="btn btn-primary" style="font-size:1rem; padding:14px 36px;">
+    🐍 &nbsp; Create Free Account
+  </a>
+</section>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { auth } from './js/firebase.js';
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      document.getElementById('navUser').innerHTML = `
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>`;
+    }
+  });
+</script>
+</body>
+</html>

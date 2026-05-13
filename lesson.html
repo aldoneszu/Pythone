@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lesson — PyAcademy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .lesson-topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+    .lesson-breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .lesson-breadcrumb a { color: var(--accent-cyan); text-decoration: none; }
+    .lesson-breadcrumb a:hover { text-decoration: underline; }
+    .lesson-xp-badge {
+      margin-left: auto;
+      background: rgba(255,215,0,0.1);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .lesson-main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .lesson-title-block {
+      margin-bottom: 2rem;
+    }
+    .lesson-track-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lesson-h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+    .lesson-subtitle {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-card-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.08em;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .locked-overlay {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .locked-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .locked-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+    .quiz-section { margin-top: 2rem; }
+    .quiz-header {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px 8px 0 0;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quiz-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+    .quiz-required {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .quiz-body {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 1.5rem;
+    }
+    .nav-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .attempt-info {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    /* Previous pass banner */
+    .passed-banner {
+      background: rgba(0,255,136,0.07);
+      border: 1px solid var(--accent-green);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .passed-banner .icon { font-size: 1.5rem; }
+    .passed-banner .txt { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-green); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">Py<span>Academy</span></a>
+  <div class="nav-user">
+    <span class="user-badge" id="navUsername">—</span>
+    <button class="btn btn-danger btn-sm" id="logoutBtn">Logout</button>
+  </div>
+</nav>
+
+<!-- TOP BAR -->
+<div class="lesson-topbar">
+  <div class="lesson-breadcrumb">
+    <a href="dashboard.html">Dashboard</a> / <span id="breadcrumbTrack">Lesson</span>
+  </div>
+  <span class="lesson-xp-badge" id="xpBadge">⚡ 0 XP</span>
+</div>
+
+<!-- LOADER -->
+<div id="pageLoader" class="loader" style="min-height:calc(100vh - 110px);">
+  <div class="loader-ring"></div>
+  <div class="loader-text">LOADING LESSON...</div>
+</div>
+
+<!-- LOCKED -->
+<div id="lockedView" class="hidden lesson-main">
+  <div class="locked-overlay">
+    <div class="locked-icon">🔒</div>
+    <div class="locked-title">Lesson Locked</div>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">Complete the previous lesson to unlock this one.</p>
+    <a href="dashboard.html" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+</div>
+
+<!-- LESSON CONTENT -->
+<div id="lessonContent" class="hidden lesson-main fade-in">
+
+  <!-- Title Block -->
+  <div class="lesson-title-block">
+    <div class="lesson-track-tag">
+      <span id="trackIcon">🔵</span>
+      <span id="trackName">TRACK</span>
+      <span style="color:var(--border-dim)">•</span>
+      <span id="lessonDifficulty">Beginner</span>
+    </div>
+    <h1 class="lesson-h1" id="lessonTitle">Lesson Title</h1>
+    <p class="lesson-subtitle" id="lessonSubtitle">Subtitle</p>
+  </div>
+
+  <!-- Previously passed -->
+  <div id="passedBanner" class="passed-banner hidden">
+    <span class="icon">✅</span>
+    <div class="txt" id="passedBannerText">You already passed this lesson!</div>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="section-card">
+    <div class="section-card-title">📖 Explanation</div>
+    <div class="explanation" id="explanationContent"></div>
+  </div>
+
+  <!-- EXAMPLE -->
+  <div class="section-card">
+    <div class="section-card-title">💡 Example</div>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-lang">python</span>
+        <button class="copy-btn" id="copyExampleBtn">⎘ Copy</button>
+      </div>
+      <pre id="exampleCode"></pre>
+    </div>
+  </div>
+
+  <!-- FINAL CODE -->
+  <div class="section-card">
+    <div class="section-card-title">🚀 Full Code — Run This!</div>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-lang">python</span>
+        <button class="copy-btn" id="copyFinalBtn">⎘ Copy</button>
+      </div>
+      <pre id="finalCode"></pre>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-section" id="quizSection">
+    <div class="quiz-header">
+      <div class="quiz-title">🎯 Knowledge Check</div>
+      <div class="quiz-required" id="quizRequired">Pass 3/4 to unlock next lesson</div>
+    </div>
+    <div class="quiz-body">
+      <div id="questionsContainer"></div>
+      <div id="resultPanel" class="hidden"></div>
+      <div class="attempt-info" id="attemptInfo"></div>
+      <button class="btn btn-primary" id="submitBtn" style="width:100%;justify-content:center;margin-top:1rem;">
+        Submit Answers
+      </button>
+    </div>
+  </div>
+
+  <!-- NAV BUTTONS -->
+  <div class="nav-btns">
+    <a href="dashboard.html" class="btn btn-secondary">← Dashboard</a>
+    <a href="#" class="btn btn-primary hidden" id="nextLessonBtn">Next Lesson →</a>
+  </div>
+</div>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import {
+    requireAuth, logoutUser, isLessonUnlocked,
+    getLessonResult, saveLessonResult,
+    highlightCode, copyCode, showToast,
+    LESSONS, TRACKS, TOTAL_LESSONS
+  } from './js/app.js';
+
+  const params   = new URLSearchParams(location.search);
+  const lessonId = parseInt(params.get('id')) || 1;
+
+  let lesson, uid, userAnswers = {};
+
+  requireAuth(async (user, data) => {
+    uid = user.uid;
+    document.getElementById('navUsername').textContent = data.username;
+
+    lesson = LESSONS.find(l => l.id === lessonId);
+    if (!lesson) { location.href = 'dashboard.html'; return; }
+
+    const unlocked = await isLessonUnlocked(uid, lessonId);
+    document.getElementById('pageLoader').classList.add('hidden');
+
+    if (!unlocked) {
+      document.getElementById('lockedView').classList.remove('hidden');
+      return;
+    }
+
+    renderLesson(data);
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+  async function renderLesson(data) {
+    const track = TRACKS[lesson.track];
+    document.title = `${lesson.title} — PyAcademy`;
+    document.getElementById('breadcrumbTrack').textContent = lesson.title;
+    document.getElementById('xpBadge').textContent = `⚡ ${lesson.xp} XP`;
+    document.getElementById('trackIcon').textContent = track.icon;
+    document.getElementById('trackName').textContent = track.name.toUpperCase();
+    document.getElementById('lessonDifficulty').textContent = lesson.difficulty;
+    document.getElementById('lessonTitle').textContent = lesson.title;
+    document.getElementById('lessonSubtitle').textContent = lesson.subtitle;
+    document.getElementById('explanationContent').innerHTML = lesson.explanation;
+    document.getElementById('exampleCode').innerHTML = highlightCode(lesson.example);
+    document.getElementById('finalCode').innerHTML = highlightCode(lesson.final_code);
+    document.getElementById('quizRequired').textContent =
+      `Pass ${lesson.required_score}/${lesson.questions.length} to unlock next lesson`;
+
+    // Copy buttons
+    document.getElementById('copyExampleBtn').addEventListener('click', function () {
+      copyCode(this, lesson.example);
+    });
+    document.getElementById('copyFinalBtn').addEventListener('click', function () {
+      copyCode(this, lesson.final_code);
+    });
+
+    // Check if already passed
+    const prevResult = await getLessonResult(uid, lessonId);
+    if (prevResult?.passed) {
+      document.getElementById('passedBanner').classList.remove('hidden');
+      document.getElementById('passedBannerText').textContent =
+        `✅ You already passed this lesson! Score: ${prevResult.score}/${prevResult.total} | Attempts: ${prevResult.attempts}`;
+      // Show next lesson button
+      if (lessonId < TOTAL_LESSONS) {
+        const nb = document.getElementById('nextLessonBtn');
+        nb.href = `lesson.html?id=${lessonId + 1}`;
+        nb.classList.remove('hidden');
+      }
+    }
+
+    if (prevResult?.attempts) {
+      document.getElementById('attemptInfo').textContent =
+        `Previous attempts: ${prevResult.attempts}`;
+    }
+
+    renderQuestions();
+    document.getElementById('lessonContent').classList.remove('hidden');
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    let html = '';
+    lesson.questions.forEach((q, qi) => {
+      html += `<div class="question-block">
+        <div class="question-num">Question ${qi + 1} of ${lesson.questions.length}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options-list" id="opts-${qi}">`;
+      q.options.forEach((opt, oi) => {
+        html += `<div class="quiz-option" data-q="${qi}" data-o="${oi}">
+          <span class="quiz-radio"></span>
+          <span>${opt}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    container.innerHTML = html;
+
+    // Option click handlers
+    container.querySelectorAll('.quiz-option').forEach(el => {
+      el.addEventListener('click', () => {
+        if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+        const q = parseInt(el.dataset.q);
+        const o = parseInt(el.dataset.o);
+        document.querySelectorAll(`.quiz-option[data-q="${q}"]`).forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        userAnswers[q] = o;
+      });
+    });
+  }
+
+  let submitted = false;
+
+  async function handleSubmit() {
+    if (submitted) return;
+
+    const answered = Object.keys(userAnswers).length;
+    if (answered < lesson.questions.length) {
+      showToast(`Please answer all ${lesson.questions.length} questions`, 'error');
+      return;
+    }
+
+    submitted = true;
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+
+    // Grade
+    let score = 0;
+    lesson.questions.forEach((q, qi) => {
+      const opt = document.querySelector(`.quiz-option[data-q="${qi}"][data-o="${userAnswers[qi]}"]`);
+      if (userAnswers[qi] === q.correct) {
+        score++;
+        if (opt) { opt.classList.remove('selected'); opt.classList.add('correct'); }
+      } else {
+        if (opt) { opt.classList.remove('selected'); opt.classList.add('wrong'); }
+        const correctOpt = document.querySelector(`.quiz-option[data-q="${qi}"][data-o="${q.correct}"]`);
+        if (correctOpt) correctOpt.classList.add('correct');
+      }
+    });
+
+    const passed = score >= lesson.required_score;
+    const attempts = await saveLessonResult(uid, lessonId, score, passed, lesson.questions.length);
+
+    const resultPanel = document.getElementById('resultPanel');
+    resultPanel.classList.remove('hidden');
+    resultPanel.className = `result-panel ${passed ? 'pass' : 'fail'}`;
+
+    if (passed) {
+      resultPanel.innerHTML = `
+        <div class="result-score">${score}/${lesson.questions.length}</div>
+        <div class="result-msg">🎉 Excellent! Lesson unlocked! +${lesson.xp} XP</div>
+        <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">Attempt #${attempts}</div>`;
+      showToast(`🎉 Passed! +${lesson.xp} XP earned!`);
+      document.getElementById('passedBanner').classList.remove('hidden');
+      document.getElementById('passedBannerText').textContent =
+        `✅ Passed! Score: ${score}/${lesson.questions.length}`;
+      if (lessonId < TOTAL_LESSONS) {
+        const nb = document.getElementById('nextLessonBtn');
+        nb.href = `lesson.html?id=${lessonId + 1}`;
+        nb.classList.remove('hidden');
+      }
+      btn.textContent = '✅ Passed!';
+    } else {
+      resultPanel.innerHTML = `
+        <div class="result-score">${score}/${lesson.questions.length}</div>
+        <div class="result-msg">❌ Need ${lesson.required_score}+ correct. Review and retry!</div>
+        <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">Attempt #${attempts}</div>`;
+      showToast(`Score: ${score}/${lesson.questions.length}. Try again!`, 'error');
+      btn.textContent = '↺ Retry Quiz';
+      btn.disabled = false;
+      btn.onclick = () => {
+        userAnswers = {};
+        submitted = false;
+        resultPanel.classList.add('hidden');
+        document.querySelectorAll('.quiz-option').forEach(el => {
+          el.classList.remove('selected', 'correct', 'wrong');
+        });
+        btn.textContent = 'Submit Answers';
+        btn.onclick = handleSubmit;
+      };
+    }
+
+    document.getElementById('attemptInfo').textContent = `Total attempts: ${attempts}`;
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', handleSubmit);
+</script>
+</body>
+</html>

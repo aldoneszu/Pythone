@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — PyAcademy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .admin-sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-dim);
+      min-height: calc(100vh - 64px);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 64px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .admin-layout {
+      display: flex;
+      position: relative;
+      z-index: 1;
+    }
+    .admin-body {
+      flex: 1;
+      padding: 2rem;
+      min-width: 0;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: rgba(0,255,136,0.05); color: var(--text-primary); }
+    .nav-item.active {
+      background: rgba(0,255,136,0.1);
+      color: var(--accent-green);
+      border-left: 2px solid var(--accent-green);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .user-row { cursor: pointer; }
+    .user-row:hover td { background: rgba(0,255,136,0.03); }
+    .expand-btn {
+      background: none;
+      border: 1px solid var(--border-dim);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+    .expand-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .progress-mini {
+      width: 80px;
+      height: 6px;
+      background: var(--bg-secondary);
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .progress-mini-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+      border-radius: 3px;
+    }
+    .user-detail {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 0.5rem 0;
+    }
+    .lesson-result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .lr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    .lr-card.pass { border-color: var(--accent-green); }
+    .lr-card.fail { border-color: #ff4444; }
+    .lr-title {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .stat-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .search-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .search-bar .form-input { max-width: 300px; }
+    @media (max-width: 768px) {
+      .admin-sidebar { display: none; }
+      .admin-body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">Py<span>Academy</span></a>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span class="badge badge-admin">⚡ ADMIN</span>
+    <span class="user-badge" id="navUsername">—</span>
+    <button class="btn btn-danger btn-sm" id="logoutBtn">Logout</button>
+  </div>
+</nav>
+
+<!-- LOADER -->
+<div id="pageLoader" class="loader" style="min-height:calc(100vh - 64px);">
+  <div class="loader-ring"></div>
+  <div class="loader-text">LOADING ADMIN PANEL...</div>
+</div>
+
+<!-- ADMIN LAYOUT -->
+<div id="adminLayout" class="admin-layout hidden">
+
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:0.15em;margin-bottom:1rem;padding:0 4px;">ADMIN MENU</div>
+    <div class="nav-item active" data-panel="overview">📊 Overview</div>
+    <div class="nav-item" data-panel="users">👥 Users</div>
+    <div class="nav-item" data-panel="progress">📈 Progress</div>
+    <div class="nav-item" data-panel="lessons">📚 Lessons</div>
+    <div style="margin-top:auto;padding-top:2rem;">
+      <a href="dashboard.html" class="nav-item" style="text-decoration:none;">← Student View</a>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="admin-body">
+
+    <!-- OVERVIEW PANEL -->
+    <div class="panel active" id="panel-overview">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">🛡️ Admin Dashboard</div>
+          <div class="admin-subtitle">PyAcademy Control Center</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="refreshBtn">↺ Refresh</button>
+      </div>
+
+      <div class="stat-summary" id="overviewStats">
+        <div class="stat-box cyan">
+          <div class="stat-value" id="totalUsers">—</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-box green">
+          <div class="stat-value" id="activeUsers">—</div>
+          <div class="stat-label">Active (7d)</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="stat-value" id="totalLessons">18</div>
+          <div class="stat-label">Total Lessons</div>
+        </div>
+        <div class="stat-box orange">
+          <div class="stat-value" id="avgProgress">—</div>
+          <div class="stat-label">Avg Progress</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="section-header"><span class="section-dot"></span><h2>Recent Sign-ups</h2></div>
+        <div id="recentUsers"></div>
+      </div>
+    </div>
+
+    <!-- USERS PANEL -->
+    <div class="panel" id="panel-users">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">👥 User Management</div>
+          <div class="admin-subtitle" id="userCount">Loading...</div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="userSearch" class="form-input" placeholder="Search by username..." />
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Device</th>
+                <th>Progress</th>
+                <th>Last Active</th>
+                <th>Joined</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PANEL -->
+    <div class="panel" id="panel-progress">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">📈 Progress Overview</div>
+          <div class="admin-subtitle">Lesson completion across all students</div>
+        </div>
+      </div>
+      <div id="progressContent"></div>
+    </div>
+
+    <!-- LESSONS PANEL -->
+    <div class="panel" id="panel-lessons">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">📚 Curriculum Overview</div>
+          <div class="admin-subtitle">All 18 lessons across 5 tracks</div>
+        </div>
+      </div>
+      <div id="lessonsContent"></div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /admin-layout -->
+
+<!-- USER DETAIL MODAL -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal" style="max-width:680px;width:100%;max-height:85vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <div class="modal-title" id="modalTitle">User Details</div>
+      <button class="btn btn-secondary btn-sm" id="closeModal">✕ Close</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>Developed by <span>Mahmoud Gamal</span> — 01013091169</footer>
+
+<script type="module">
+  import {
+    requireAdmin, logoutUser,
+    getAllUsers, getUserResults,
+    calcProgress, formatDate,
+    LESSONS, TRACKS, TOTAL_LESSONS
+  } from './js/app.js';
+
+  let allUsersData = {};
+  let allResultsCache = {};
+
+  requireAdmin(async (user, data) => {
+    document.getElementById('navUsername').textContent = data.username;
+    document.getElementById('pageLoader').classList.add('hidden');
+    document.getElementById('adminLayout').classList.remove('hidden');
+    await loadAllData();
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+  document.getElementById('refreshBtn').addEventListener('click', loadAllData);
+  document.getElementById('closeModal').addEventListener('click', () => {
+    document.getElementById('userModal').classList.remove('active');
+  });
+
+  // Panel navigation
+  document.querySelectorAll('.nav-item[data-panel]').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById(`panel-${item.dataset.panel}`).classList.add('active');
+    });
+  });
+
+  async function loadAllData() {
+    allUsersData = await getAllUsers();
+    const uids = Object.keys(allUsersData);
+
+    // Load results for all users
+    for (const uid of uids) {
+      allResultsCache[uid] = await getUserResults(uid);
+    }
+
+    renderOverview();
+    renderUsersTable();
+    renderProgress();
+    renderLessons();
+  }
+
+  function renderOverview() {
+    const users = Object.entries(allUsersData).filter(([, d]) => d.role !== 'admin');
+    const now = Date.now();
+    const active7d = users.filter(([, d]) => d.last_activity && (now - d.last_activity) < 7 * 24 * 3600 * 1000).length;
+    const progresses = users.map(([uid]) => {
+      const completed = allUsersData[uid]?.progress?.completed || [];
+      return calcProgress(completed);
+    });
+    const avg = progresses.length ? Math.round(progresses.reduce((a,b) => a+b, 0) / progresses.length) : 0;
+
+    document.getElementById('totalUsers').textContent = users.length;
+    document.getElementById('activeUsers').textContent = active7d;
+    document.getElementById('avgProgress').textContent = avg + '%';
+
+    // Recent users
+    const sorted = users.sort(([,a],[,b]) => (b.joined||0) - (a.joined||0)).slice(0, 5);
+    let html = '';
+    if (!sorted.length) { html = '<p style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.85rem;">No students yet.</p>'; }
+    else {
+      sorted.forEach(([uid, d]) => {
+        const completed = d?.progress?.completed || [];
+        const pct = calcProgress(completed);
+        html += `<div style="display:flex;align-items:center;gap:1rem;padding:10px 0;border-bottom:1px solid var(--border-dim);">
+          <div style="width:36px;height:36px;background:var(--bg-secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;color:var(--accent-green);">${(d.username||'?')[0].toUpperCase()}</div>
+          <div style="flex:1;">
+            <div style="font-family:var(--font-display);font-size:0.88rem;">${d.username}</div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);">Joined ${formatDate(d.joined)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="progress-mini"><div class="progress-mini-bar" style="width:${pct}%"></div></div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);">${pct}%</div>
+          </div>
+        </div>`;
+      });
+    }
+    document.getElementById('recentUsers').innerHTML = html;
+  }
+
+  function renderUsersTable() {
+    const users = Object.entries(allUsersData).filter(([, d]) => d.role !== 'admin');
+    document.getElementById('userCount').textContent = `${users.length} registered students`;
+
+    let html = '';
+    users.forEach(([uid, d]) => {
+      const completed = d?.progress?.completed || [];
+      const pct = calcProgress(completed);
+      const deviceIcon = d.device === 'mobile' ? '📱' : d.device === 'desktop' ? '💻' : '❓';
+
+      html += `<tr class="user-row" data-uid="${uid}">
+        <td><span style="font-family:var(--font-display);font-size:0.88rem;">${d.username}</span></td>
+        <td><span class="badge badge-${d.role}">${d.role}</span></td>
+        <td>${deviceIcon} ${d.device || 'Not set'}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="progress-mini"><div class="progress-mini-bar" style="width:${pct}%"></div></div>
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">${completed.length}/${TOTAL_LESSONS}</span>
+          </div>
+        </td>
+        <td style="font-family:var(--font-mono);font-size:0.78rem;">${formatDate(d.last_activity)}</td>
+        <td style="font-family:var(--font-mono);font-size:0.78rem;">${formatDate(d.joined)}</td>
+        <td><button class="expand-btn" data-uid="${uid}">View →</button></td>
+      </tr>`;
+    });
+    document.getElementById('usersTableBody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No students yet.</td></tr>';
+
+    // Detail buttons
+    document.querySelectorAll('.expand-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showUserDetail(btn.dataset.uid);
+      });
+    });
+
+    // Search
+    document.getElementById('userSearch').addEventListener('input', function () {
+      const q = this.value.toLowerCase();
+      document.querySelectorAll('#usersTableBody tr').forEach(row => {
+        const name = row.querySelector('td')?.textContent?.toLowerCase() || '';
+        row.style.display = name.includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  function renderProgress() {
+    const users = Object.entries(allUsersData).filter(([, d]) => d.role !== 'admin');
+
+    // Per-lesson completion count
+    const lessonCompletions = {};
+    LESSONS.forEach(l => lessonCompletions[l.id] = 0);
+    users.forEach(([uid]) => {
+      const completed = allUsersData[uid]?.progress?.completed || [];
+      completed.forEach(lid => { if (lessonCompletions[lid] !== undefined) lessonCompletions[lid]++; });
+    });
+
+    let html = '';
+    const tracks = [...new Set(LESSONS.map(l => l.track))];
+
+    tracks.forEach(track => {
+      const tData = TRACKS[track];
+      const tLessons = LESSONS.filter(l => l.track === track);
+      html += `<div style="margin-bottom:2rem;">
+        <div style="font-family:var(--font-display);font-size:0.9rem;color:${tData.color};margin-bottom:1rem;">${tData.icon} ${tData.name}</div>`;
+
+      tLessons.forEach(lesson => {
+        const count = lessonCompletions[lesson.id] || 0;
+        const pct = users.length ? Math.round((count / users.length) * 100) : 0;
+        html += `<div style="margin-bottom:0.75rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">#${lesson.id} ${lesson.title}</span>
+            <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${count}/${users.length} students (${pct}%)</span>
+          </div>
+          <div class="progress-container" style="height:8px;">
+            <div class="progress-bar" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+
+    document.getElementById('progressContent').innerHTML = html || '<p style="color:var(--text-muted)">No data yet.</p>';
+  }
+
+  function renderLessons() {
+    let html = '';
+    const tracks = [...new Set(LESSONS.map(l => l.track))];
+
+    tracks.forEach(track => {
+      const tData = TRACKS[track];
+      const tLessons = LESSONS.filter(l => l.track === track);
+      html += `<div style="margin-bottom:2rem;">
+        <div style="font-family:var(--font-display);font-size:0.9rem;color:${tData.color};margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;">${tData.icon} ${tData.name} <span style="font-size:0.72rem;color:var(--text-muted);">(${tLessons.length} lessons)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.75rem;">`;
+
+      tLessons.forEach(lesson => {
+        html += `<div style="background:var(--bg-card);border:1px solid var(--border-dim);border-radius:8px;padding:1rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);">#${lesson.id}</span>
+            <span class="badge" style="background:rgba(255,215,0,0.1);border:1px solid #ffd700;color:#ffd700;font-size:0.68rem;">⚡${lesson.xp} XP</span>
+            <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);margin-left:auto;">${lesson.difficulty}</span>
+          </div>
+          <div style="font-family:var(--font-display);font-size:0.85rem;color:var(--text-primary);">${lesson.title}</div>
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${lesson.questions.length} questions • Pass ${lesson.required_score}/${lesson.questions.length}</div>
+        </div>`;
+      });
+
+      html += '</div></div>';
+    });
+
+    document.getElementById('lessonsContent').innerHTML = html;
+  }
+
+  async function showUserDetail(uid) {
+    const d = allUsersData[uid];
+    const results = allResultsCache[uid] || {};
+    const completed = d?.progress?.completed || [];
+    const pct = calcProgress(completed);
+
+    let totalXP = 0;
+    completed.forEach(lid => {
+      const l = LESSONS.find(x => x.id === lid);
+      if (l) totalXP += l.xp;
+    });
+
+    let html = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div class="stat-box green"><div class="stat-value">${completed.length}</div><div class="stat-label">Completed</div></div>
+        <div class="stat-box cyan"><div class="stat-value">${pct}%</div><div class="stat-label">Progress</div></div>
+        <div class="stat-box blue"><div class="stat-value" style="font-size:1.4rem;">⚡${totalXP}</div><div class="stat-label">XP Earned</div></div>
+        <div class="stat-box orange"><div class="stat-value" style="font-size:0.9rem;">${d.device || '—'}</div><div class="stat-label">Device</div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);margin-bottom:1.5rem;">
+        Last active: ${formatDate(d.last_activity)} &nbsp;|&nbsp; Joined: ${formatDate(d.joined)}
+      </div>
+      <div style="font-family:var(--font-display);font-size:0.85rem;color:var(--accent-cyan);margin-bottom:0.75rem;letter-spacing:0.05em;">LESSON RESULTS</div>
+      <div class="lesson-result-grid">`;
+
+    LESSONS.forEach(lesson => {
+      const r = results[lesson.id];
+      if (r) {
+        const cls = r.passed ? 'pass' : 'fail';
+        html += `<div class="lr-card ${cls}">
+          <div class="lr-title">${lesson.title.substring(0,30)}...</div>
+          <div>Score: ${r.score}/${r.total} &nbsp;|&nbsp; Attempts: ${r.attempts}</div>
+          <div style="color:${r.passed ? 'var(--accent-green)' : '#ff6666'}">${r.passed ? '✅ Passed' : '❌ Failed'}</div>
+        </div>`;
+      } else {
+        html += `<div class="lr-card" style="opacity:0.4;">
+          <div class="lr-title">${lesson.title.substring(0,30)}...</div>
+          <div>Not attempted</div>
+        </div>`;
+      }
+    });
+
+    html += '</div>';
+
+    document.getElementById('modalTitle').textContent = `👤 ${d.username}`;
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('userModal').classList.add('active');
+  }
+</script>
+</body>
+</html>
